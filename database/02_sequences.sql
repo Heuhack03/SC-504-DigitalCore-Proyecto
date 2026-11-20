@@ -1,0 +1,13 @@
+create sequence seq_estados_registro start with 1 increment by 1;
+create sequence seq_departamentos start with 1 increment by 1;
+create sequence seq_roles start with 1 increment by 1;
+create sequence seq_mesas_ayuda start with 1 increment by 1;
+create sequence seq_usuarios start with 1 increment by 1;
+create sequence seq_tipos_caso start with 1 increment by 1;
+create sequence seq_categorias start with 1 increment by 1;
+create sequence seq_prioridades start with 1 increment by 1;
+create sequence seq_estados_caso start with 1 increment by 1;
+create sequence seq_casos start with 1 increment by 1;
+create sequence seq_comentarios_caso start with 1 increment by 1;
+create sequence seq_historial_caso start with 1 increment by 1;
+create sequence seq_auditoria_sistema start with 1 increment by 1;

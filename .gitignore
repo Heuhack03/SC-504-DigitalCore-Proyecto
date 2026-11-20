@@ -1,0 +1,21 @@
+# Secretos y material de conexión: nunca versionar.
+.env
+wallet/
+*.wallet
+*.sso
+*.p12
+*.pem
+*.key
+*.jks
+*.zip
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE y sistema
+.vscode/
+.idea/
+.DS_Store
