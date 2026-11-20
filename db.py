@@ -6,7 +6,6 @@ import oracledb
 from dotenv import load_dotenv
 
 load_dotenv()
-_pool = None
 
 
 def _required(name: str) -> str:
@@ -16,30 +15,27 @@ def _required(name: str) -> str:
     return value
 
 
-def pool():
-    global _pool
-    if _pool is None:
-        options = dict(
-            user=_required("DB_USUARIO"), password=_required("DB_CONTRASENA"),
-            dsn=_required("DB_DSN"), config_dir=_required("WALLET_DIR"),
-            wallet_location=_required("WALLET_DIR"),
-            min=1, max=4, increment=1,
-        )
-        # Los wallets con cwallet.sso, como el usado por SQL Developer, no exigen contraseña.
-        wallet_password = os.getenv("WALLET_CONTRASENA")
-        if wallet_password and not wallet_password.startswith("<"):
-            options["wallet_password"] = wallet_password
-        _pool = oracledb.create_pool(**options)
-    return _pool
+def connection_options():
+    """Configuración de conexión local; no guarda ni imprime secretos."""
+    options = dict(
+        user=_required("DB_USUARIO"), password=_required("DB_CONTRASENA"),
+        dsn=_required("DB_DSN"), config_dir=_required("WALLET_DIR"),
+        wallet_location=_required("WALLET_DIR"),
+    )
+    wallet_password = os.getenv("WALLET_CONTRASENA")
+    if wallet_password and not wallet_password.startswith("<"):
+        options["wallet_password"] = wallet_password
+    return options
 
 
 @contextmanager
 def connection():
-    con = pool().acquire()
+    # Una conexión directa evita que el recargador de Flask cree dos pools durante desarrollo.
+    con = oracledb.connect(**connection_options())
     try:
         yield con
     finally:
-        pool().release(con)
+        con.close()
 
 
 def rows_to_dicts(cursor):
