@@ -15,6 +15,7 @@ create or replace package body pkg_sesion as
 end pkg_sesion;
 /
 
+
 create or replace package pkg_catalogos as
   procedure pd_listar_estados_registro(p_lista out sys_refcursor);
   procedure pd_listar_departamentos(p_lista out sys_refcursor);
@@ -24,19 +25,26 @@ create or replace package pkg_catalogos as
   procedure pd_listar_categorias(p_lista out sys_refcursor);
   procedure pd_listar_prioridades(p_lista out sys_refcursor);
   procedure pd_listar_estados_caso(p_lista out sys_refcursor);
+
   procedure pd_crear_departamento(p_nombre in departamentos.nombre%type, p_resultado out number);
   procedure pd_actualizar_departamento(p_id_departamento in departamentos.id_departamento%type, p_nombre in departamentos.nombre%type, p_resultado out number);
   procedure pd_desactivar_departamento(p_id_departamento in departamentos.id_departamento%type, p_resultado out number);
+  procedure pd_reactivar_departamento(p_id_departamento in departamentos.id_departamento%type, p_resultado out number);
+  procedure pd_eliminar_departamento(p_id_departamento in departamentos.id_departamento%type, p_resultado out number);
+
   procedure pd_crear_categoria(p_id_mesa in categorias.id_mesa%type, p_nombre in categorias.nombre%type, p_descripcion in categorias.descripcion%type, p_resultado out number);
   procedure pd_actualizar_categoria(p_id_categoria in categorias.id_categoria%type, p_nombre in categorias.nombre%type, p_descripcion in categorias.descripcion%type, p_resultado out number);
   procedure pd_desactivar_categoria(p_id_categoria in categorias.id_categoria%type, p_resultado out number);
 end pkg_catalogos;
 /
 
+
 create or replace package pkg_casos as
   procedure pd_crear_usuario(p_id_rol in usuarios.id_rol%type,p_id_departamento in usuarios.id_departamento%type,p_id_mesa in usuarios.id_mesa%type,p_cedula in usuarios.cedula%type,p_nombre in usuarios.nombre%type,p_primer_apellido in usuarios.primer_apellido%type,p_segundo_apellido in usuarios.segundo_apellido%type,p_correo in usuarios.correo%type,p_telefono in usuarios.telefono%type,p_password in varchar2,p_resultado out number);
   procedure pd_actualizar_usuario(p_id_usuario in usuarios.id_usuario%type,p_id_rol in usuarios.id_rol%type,p_id_departamento in usuarios.id_departamento%type,p_id_mesa in usuarios.id_mesa%type,p_telefono in usuarios.telefono%type,p_resultado out number);
   procedure pd_desactivar_usuario(p_id_usuario in usuarios.id_usuario%type,p_resultado out number);
+  procedure pd_reactivar_usuario(p_id_usuario in usuarios.id_usuario%type,p_resultado out number);
+  procedure pd_eliminar_usuario(p_id_usuario in usuarios.id_usuario%type,p_resultado out number);
   procedure pd_listar_usuarios(p_lista out sys_refcursor);
   procedure pd_crear_caso(p_id_tipo_caso in casos.id_tipo_caso%type,p_id_categoria in casos.id_categoria%type,p_id_prioridad in casos.id_prioridad%type,p_id_solicitante in casos.id_solicitante%type,p_titulo in casos.titulo%type,p_descripcion in casos.descripcion%type,p_resultado out number);
   procedure pd_tomar_caso(p_id_caso in casos.id_caso%type,p_id_gestor in casos.id_gestor%type,p_resultado out number);
@@ -62,6 +70,29 @@ create or replace package body pkg_casos as
   procedure pd_crear_usuario(p_id_rol in usuarios.id_rol%type,p_id_departamento in usuarios.id_departamento%type,p_id_mesa in usuarios.id_mesa%type,p_cedula in usuarios.cedula%type,p_nombre in usuarios.nombre%type,p_primer_apellido in usuarios.primer_apellido%type,p_segundo_apellido in usuarios.segundo_apellido%type,p_correo in usuarios.correo%type,p_telefono in usuarios.telefono%type,p_password in varchar2,p_resultado out number) is begin insert into usuarios values(seq_usuarios.nextval,p_id_rol,p_id_departamento,p_id_mesa,1,p_cedula,p_nombre,p_primer_apellido,p_segundo_apellido,lower(p_correo),p_telefono,f_hash_password(p_password),sysdate);commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
   procedure pd_actualizar_usuario(p_id_usuario in usuarios.id_usuario%type,p_id_rol in usuarios.id_rol%type,p_id_departamento in usuarios.id_departamento%type,p_id_mesa in usuarios.id_mesa%type,p_telefono in usuarios.telefono%type,p_resultado out number) is begin update usuarios set id_rol=p_id_rol,id_departamento=p_id_departamento,id_mesa=p_id_mesa,telefono=p_telefono where id_usuario=p_id_usuario;if sql%rowcount=0 then raise_application_error(-20001,'Usuario no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
   procedure pd_desactivar_usuario(p_id_usuario in usuarios.id_usuario%type,p_resultado out number) is begin update usuarios set id_estado_registro=2 where id_usuario=p_id_usuario;if sql%rowcount=0 then raise_application_error(-20001,'Usuario no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
+  procedure pd_reactivar_usuario(p_id_usuario in usuarios.id_usuario%type,p_resultado out number) is begin update usuarios set id_estado_registro=1 where id_usuario=p_id_usuario;if sql%rowcount=0 then raise_application_error(-20001,'Usuario no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
+  procedure pd_eliminar_usuario(p_id_usuario in usuarios.id_usuario%type,p_resultado out number) is v_referencias number; begin
+    select
+      (select count(*) from auditoria_sistema where id_usuario=p_id_usuario) +
+      (select count(*) from casos where id_gestor=p_id_usuario) +
+      (select count(*) from casos where id_ultimo_modificador=p_id_usuario) +
+      (select count(*) from casos where id_solicitante=p_id_usuario) +
+      (select count(*) from comentarios_caso where id_usuario=p_id_usuario) +
+      (select count(*) from historial_caso where id_usuario=p_id_usuario)
+    into v_referencias
+    from dual;
+
+    if v_referencias>0 then
+      raise_application_error(-20002,'No se puede eliminar el usuario porque tiene registros asociados.');
+    end if;
+
+    delete from usuarios where id_usuario=p_id_usuario;
+    if sql%rowcount=0 then raise_application_error(-20001,'Usuario no existe');end if;
+    commit;
+    p_resultado:=1;
+    exception when others then rollback;p_resultado:=0;raise;
+  end;
+
   procedure pd_listar_usuarios(p_lista out sys_refcursor) is begin open p_lista for select usuario.id_usuario,usuario.correo,usuario.nombre,usuario.primer_apellido,rol.nombre as rol,departamento.nombre as departamento,mesa.nombre as mesa,estado.nombre as estado from usuarios usuario join roles rol on rol.id_rol=usuario.id_rol join departamentos departamento on departamento.id_departamento=usuario.id_departamento left join mesas_ayuda mesa on mesa.id_mesa=usuario.id_mesa join estados_registro estado on estado.id_estado_registro=usuario.id_estado_registro order by usuario.nombre;end;
   procedure pd_crear_caso(p_id_tipo_caso in casos.id_tipo_caso%type,p_id_categoria in casos.id_categoria%type,p_id_prioridad in casos.id_prioridad%type,p_id_solicitante in casos.id_solicitante%type,p_titulo in casos.titulo%type,p_descripcion in casos.descripcion%type,p_resultado out number) is v_mesa categorias.id_mesa%type; begin select id_mesa into v_mesa from categorias where id_categoria=p_id_categoria; insert into casos values(seq_casos.nextval,p_id_tipo_caso,p_id_categoria,p_id_prioridad,1,p_id_solicitante,null,p_id_solicitante,p_titulo,p_descripcion,sysdate,null,null,sysdate);commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
   procedure pd_tomar_caso(p_id_caso in casos.id_caso%type,p_id_gestor in casos.id_gestor%type,p_resultado out number) is v_mesa_caso number;v_mesa_gestor number; begin select categoria.id_mesa into v_mesa_caso from casos caso join categorias categoria on categoria.id_categoria=caso.id_categoria where caso.id_caso=p_id_caso;select id_mesa into v_mesa_gestor from usuarios where id_usuario=p_id_gestor;if v_mesa_caso<>v_mesa_gestor then raise_application_error(-20001,'El gestor no pertenece a la mesa del caso');end if;update casos set id_gestor=p_id_gestor,fecha_primera_respuesta=nvl(fecha_primera_respuesta,sysdate),fecha_modificacion=sysdate,id_ultimo_modificador=p_id_gestor where id_caso=p_id_caso;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
@@ -87,6 +118,8 @@ create or replace package body pkg_catalogos as
   procedure pd_crear_departamento(p_nombre in departamentos.nombre%type,p_resultado out number) is begin insert into departamentos values(seq_departamentos.nextval,1,p_nombre);commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
   procedure pd_actualizar_departamento(p_id_departamento in departamentos.id_departamento%type,p_nombre in departamentos.nombre%type,p_resultado out number) is begin update departamentos set nombre=p_nombre where id_departamento=p_id_departamento;if sql%rowcount=0 then raise_application_error(-20001,'Departamento no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
   procedure pd_desactivar_departamento(p_id_departamento in departamentos.id_departamento%type,p_resultado out number) is begin update departamentos set id_estado_registro=2 where id_departamento=p_id_departamento;if sql%rowcount=0 then raise_application_error(-20001,'Departamento no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
+  procedure pd_reactivar_departamento(p_id_departamento in departamentos.id_departamento%type,p_resultado out number) is begin update departamentos set id_estado_registro=1 where id_departamento=p_id_departamento;if sql%rowcount=0 then raise_application_error(-20001,'Departamento no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
+  procedure pd_eliminar_departamento(p_id_departamento in departamentos.id_departamento%type,p_resultado out number) is v_usuarios number; begin select count(*) into v_usuarios from usuarios where id_departamento=p_id_departamento;if v_usuarios>0 then raise_application_error(-20002,'No se puede eliminar el departamento porque tiene usuarios asociados.');end if;delete from departamentos where id_departamento=p_id_departamento;if sql%rowcount=0 then raise_application_error(-20001,'Departamento no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
   procedure pd_crear_categoria(p_id_mesa in categorias.id_mesa%type,p_nombre in categorias.nombre%type,p_descripcion in categorias.descripcion%type,p_resultado out number) is begin insert into categorias values(seq_categorias.nextval,p_id_mesa,1,p_nombre,p_descripcion);commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
   procedure pd_actualizar_categoria(p_id_categoria in categorias.id_categoria%type,p_nombre in categorias.nombre%type,p_descripcion in categorias.descripcion%type,p_resultado out number) is begin update categorias set nombre=p_nombre,descripcion=p_descripcion where id_categoria=p_id_categoria;if sql%rowcount=0 then raise_application_error(-20001,'Categoria no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;
   procedure pd_desactivar_categoria(p_id_categoria in categorias.id_categoria%type,p_resultado out number) is begin update categorias set id_estado_registro=2 where id_categoria=p_id_categoria;if sql%rowcount=0 then raise_application_error(-20001,'Categoria no existe');end if;commit;p_resultado:=1;exception when others then rollback;p_resultado:=0;raise;end;

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Nuevo caso | DigitalCore{% endblock %}
+{% block content %}
+<section class="form-card"><p class="eyebrow">NUEVA SOLICITUD</p><h1>Registrar caso</h1><p>Describe el incidente o solicitud para enviarlo a la mesa correspondiente.</p>
+<form method="post" class="form-grid">
+  <label>Tipo de caso<select name="tipo" required><option value="">Selecciona una opción</option>{% for item in tipos %}<option value="{{ item.id_tipo_caso }}">{{ item.nombre }}</option>{% endfor %}</select></label>
+  <label>Categoría<select name="categoria" required><option value="">Selecciona una opción</option>{% for item in categorias %}<option value="{{ item.id_categoria }}">{{ item.mesa }} · {{ item.nombre }}</option>{% endfor %}</select></label>
+  <label>Prioridad<select name="prioridad" required><option value="">Selecciona una opción</option>{% for item in prioridades %}<option value="{{ item.id_prioridad }}">{{ item.nombre }} · respuesta {{ item.horas_respuesta }} h</option>{% endfor %}</select></label>
+  <label class="full">Título<input name="titulo" maxlength="150" required></label>
+  <label class="full">Descripción<textarea name="descripcion" rows="7" maxlength="4000" required></textarea></label>
+  <div class="form-actions"><a href="{{ url_for('dashboard') }}">Cancelar</a><button type="submit">Registrar caso</button></div>
+</form></section>
+{% endblock %}

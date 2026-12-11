@@ -9,7 +9,7 @@ No se incluyen wallet, certificados, `.env`, contraseñas ni datos de conexión.
 ## Estructura
 
 - `database/`: scripts Oracle SQL y PL/SQL ejecutables en orden.
-- `app.py`: API Flask mínima para verificar integración.
+- `app.py`: aplicación Flask con inicio de sesión, panel de prioridades y registro de casos.
 - `db.py`: único punto de acceso a Oracle; invoca procedimientos, nunca construye consultas SQL de negocio.
 - `docs/`: instrucciones, estado y checklist de la rúbrica.
 - `tests/`: comprobaciones estáticas que no requieren una cuenta Oracle.
@@ -21,6 +21,6 @@ No se incluyen wallet, certificados, `.env`, contraseñas ni datos de conexión.
 3. Copie `.env.example` a `.env`, complete los valores y coloque el wallet en `wallet/`.
 4. En Oracle SQL Developer, conectado con el usuario del proyecto, ejecute `database/00_install.sql` con **Run Script (F5)**.
 5. Valide la conexión: `python db.py`.
-6. Inicie la API: `python app.py` y abra `http://127.0.0.1:5000/health`.
+6. Inicie la aplicación: `python app.py`. Abra `http://127.0.0.1:5000/login` para la interfaz o `http://127.0.0.1:5000/health` para la prueba técnica.
 
 Consulte `docs/SETUP.md` para la ejecución por etapas y `docs/STATUS.md` para qué fue probado.

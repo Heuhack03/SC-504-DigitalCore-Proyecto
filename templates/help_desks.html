@@ -1,0 +1,132 @@
+
+{% extends "base.html" %}
+{% block title %}Mesas de ayuda | DigitalCore{% endblock %}
+
+{% block content %}
+<section class="welcome">
+  <div>
+    <p class="eyebrow">ADMINISTRACIÓN</p>
+    <h1>Mesas de ayuda</h1>
+    <p>Gestiona las mesas de ayuda registradas.</p>
+  </div>
+</section>
+
+<section class="form-card">
+  <h2>Agregar mesa de ayuda</h2>
+
+  <form method="post"
+        action="{{ url_for('create_help_desk') }}"
+        class="form-stack">
+
+    <label>
+      Nombre de la mesa
+      <input
+        type="text"
+        name="nombre"
+        placeholder="Ej. Soporte Técnico"
+        required
+      >
+    </label>
+
+    <label>
+      Descripción
+      <textarea
+        name="descripcion"
+        rows="3"
+        placeholder="Describe las funciones de esta mesa de ayuda."
+      ></textarea>
+    </label>
+
+    <button type="submit">Guardar mesa de ayuda</button>
+  </form>
+</section>
+
+<section class="table-section">
+  <h2>Mesas de ayuda registradas</h2>
+
+  {% if mesas %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Actualizar información</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for mesa in mesas %}
+          <tr>
+            <td>{{ mesa.id_mesa }}</td>
+            <td>{{ mesa.nombre }}</td>
+            <td>{{ mesa.descripcion or "Sin descripción" }}</td>
+            <td>{{ mesa.estado }}</td>
+
+            <td>
+              <form
+                method="post"
+                action="{{ url_for('update_help_desk', id_mesa=mesa.id_mesa) }}"
+                class="form-stack"
+              >
+                <input
+                  type="text"
+                  name="nombre"
+                  value="{{ mesa.nombre }}"
+                  required
+                >
+
+                <textarea
+                  name="descripcion"
+                  rows="3"
+                  placeholder="Descripción"
+                >{{ mesa.descripcion or "" }}</textarea>
+
+                <button type="submit">Actualizar</button>
+              </form>
+            </td>
+
+            <td>
+              {% if mesa.estado|upper == "INACTIVO" %}
+
+                <form
+                  method="post"
+                  action="{{ url_for('reactivate_help_desk', id_mesa=mesa.id_mesa) }}"
+                  onsubmit="return confirm('¿Deseas reactivar esta mesa de ayuda?');"
+                >
+                  <button type="submit">Reactivar</button>
+                </form>
+
+              {% else %}
+
+                <form
+                  method="post"
+                  action="{{ url_for('deactivate_help_desk', id_mesa=mesa.id_mesa) }}"
+                  onsubmit="return confirm('¿Deseas desactivar esta mesa de ayuda?');"
+                >
+                  <button type="submit">Desactivar</button>
+                </form>
+
+              {% endif %}
+
+              <form
+                method="post"
+                action="{{ url_for('delete_help_desk', id_mesa=mesa.id_mesa) }}"
+                onsubmit="return confirm('Esta acción eliminará definitivamente la mesa de ayuda. ¿Deseas continuar?');"
+              >
+                <button type="submit">Eliminar definitivamente</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No hay mesas de ayuda registradas.</p>
+  {% endif %}
+</section>
+{% endblock %}

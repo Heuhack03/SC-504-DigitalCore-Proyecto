@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Panel | DigitalCore{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div><p class="eyebrow">{{ session.usuario.rol }}</p><h1>Hola, {{ session.usuario.nombre }}</h1><p>Consulta tus casos o registra una nueva solicitud.</p></div>
+  <a class="button" href="{{ url_for('new_case') }}">+ Registrar caso</a>
+</section>
+<section class="grid cards">
+  {% for prioridad in prioridades %}
+  <article class="card"><strong>{{ prioridad.nombre }}</strong><span>Nivel {{ prioridad.nivel }}</span><small>Respuesta: {{ prioridad.horas_respuesta }} h · Resolución: {{ prioridad.horas_resolucion }} h</small></article>
+  {% endfor %}
+</section>
+<section class="table-section"><h2>Mis casos activos</h2>
+  {% if casos %}
+  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Título</th><th>Prioridad</th><th>Estado</th><th>Mesa</th><th>Creado</th></tr></thead><tbody>
+  {% for caso in casos %}<tr><td><a href="{{ url_for('case_detail', id_caso=caso.id_caso) }}">#{{ caso.id_caso }}</a></td><td><a href="{{ url_for('case_detail', id_caso=caso.id_caso) }}">{{ caso.titulo }}</a></td><td>{{ caso.prioridad }}</td><td>{{ caso.estado }}</td><td>{{ caso.mesa }}</td><td>{{ caso.fecha_creacion }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">Aún no tienes casos activos. Registra el primero para comenzar.</p>{% endif %}
+</section>
+{% endblock %}

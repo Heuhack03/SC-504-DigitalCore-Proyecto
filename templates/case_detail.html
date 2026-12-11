@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Caso #{{ caso.id_caso }} | DigitalCore{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div>
+    <p class="eyebrow">DETALLE DE SOLICITUD</p>
+    <h1>Caso #{{ caso.id_caso }}</h1>
+    <p>{{ caso.titulo }}</p>
+  </div>
+  <a class="button" href="{{ url_for(return_endpoint or 'dashboard') }}">{% if es_gestor %}Volver a la cola{% else %}Volver al panel{% endif %}</a>
+</section>
+
+<section class="form-card">
+  <h2>Información del caso</h2>
+  <div class="grid cards">
+    <article class="card"><strong>Estado</strong><span>{{ caso.estado or "No disponible" }}</span></article>
+    <article class="card"><strong>Prioridad</strong><span>{{ caso.prioridad or "No disponible" }}</span></article>
+    <article class="card"><strong>Mesa de ayuda</strong><span>{{ caso.mesa or "No asignada" }}</span></article>
+    <article class="card"><strong>Solicitante</strong><span>{{ caso.solicitante or "No disponible" }}</span></article>
+    <article class="card"><strong>Gestor</strong><span>{{ caso.gestor or "Pendiente de asignación" }}</span></article>
+    <article class="card"><strong>Fecha de creación</strong><span>{{ caso.fecha_creacion or "No disponible" }}</span></article>
+    <article class="card"><strong>Última modificación</strong><span>{{ caso.fecha_modificacion or "No disponible" }}</span></article>
+  </div>
+</section>
+{% endblock %}

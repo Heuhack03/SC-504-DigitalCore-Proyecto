@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Ingresar | DigitalCore{% endblock %}
+{% block page_class %}login-page{% endblock %}
+{% block content %}
+<section class="login-card">
+  <p class="eyebrow">PLATAFORMA DE SOPORTE</p>
+  <h1>DigitalCore</h1>
+  <p class="subtitle">Gestión de casos de tecnologías de la información.</p>
+  <form method="post" class="form-stack">
+    <label>Correo <input type="email" name="correo" placeholder="tu.correo@empresa.com" required autofocus></label>
+    <label>Contraseña <input type="password" name="password" required></label>
+    <button type="submit">Iniciar sesión</button>
+  </form>
+</section>
+{% endblock %}

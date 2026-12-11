@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Cola de trabajo | DigitalCore{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div>
+    <p class="eyebrow">GESTIÓN DE CASOS</p>
+    <h1>Cola de trabajo</h1>
+    <p>Casos activos registrados para la mesa de ayuda a la que perteneces.</p>
+  </div>
+  <a class="button" href="{{ url_for('dashboard') }}">Volver al panel</a>
+</section>
+
+<section class="table-section">
+  <h2>Casos de tu mesa</h2>
+  {% if casos %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Título</th>
+          <th>Solicitante</th>
+          <th>Prioridad</th>
+          <th>Nivel</th>
+          <th>Estado</th>
+          <th>Gestor asignado</th>
+          <th>Fecha de creación</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for caso in casos %}
+        <tr>
+          <td>#{{ caso.id_caso }}</td>
+          <td><a href="{{ url_for('case_detail', id_caso=caso.id_caso) }}">{{ caso.titulo }}</a></td>
+          <td>{{ caso.solicitante }}</td>
+          <td>{{ caso.prioridad }}</td>
+          <td>{{ caso.nivel }}</td>
+          <td>{{ caso.estado }}</td>
+          <td>{{ caso.gestor or "Sin asignar" }}</td>
+          <td>{{ caso.fecha_creacion }}</td>
+          <td>
+            {% if not caso.gestor %}
+            <form method="post" action="{{ url_for('take_case', id_caso=caso.id_caso) }}">
+              <button type="submit">Tomar caso</button>
+            </form>
+            {% else %}
+            <span>Asignado</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No hay casos activos registrados para tu mesa de ayuda.</p>
+  {% endif %}
+</section>
+{% endblock %}

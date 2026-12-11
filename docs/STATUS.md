@@ -8,7 +8,7 @@
 - Cinco vistas, ocho funciones de apoyo para SLA y hash, procedimientos de sesión, catálogos, usuarios y flujo de casos.
 - Ocho cursores explícitos en `pkg_casos`, más cursores de salida `SYS_REFCURSOR` para consultas de la aplicación.
 - Reglas clave: categoría inmutable por ausencia de procedimiento de cambio; asignación del gestor a la misma mesa; encuesta solo tras cierre; historial y auditoría protegidos contra actualización o eliminación.
-- API mínima que solo llama procedimientos almacenados mediante `db.py`.
+- Interfaz Flask para iniciar sesión, consultar prioridades, ver casos activos propios y registrar casos; usa únicamente procedimientos almacenados mediante `db.py`.
 
 ## Probado localmente
 

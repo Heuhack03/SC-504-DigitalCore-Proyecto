@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+{% block title %}Departamentos | DigitalCore{% endblock %}
+
+{% block content %}
+<section class="welcome">
+  <div>
+    <p class="eyebrow">ADMINISTRACIÓN</p>
+    <h1>Departamentos</h1>
+    <p>Gestiona los departamentos registrados.</p>
+  </div>
+</section>
+
+<section class="form-card">
+  <h2>Agregar departamento</h2>
+
+  <form method="post"
+        action="{{ url_for('create_department') }}"
+        class="form-stack">
+
+    <label>
+      Nombre del departamento
+      <input
+        type="text"
+        name="nombre"
+        maxlength="100"
+        placeholder="Ej. Tecnología de Información"
+        required
+      >
+    </label>
+
+    <button type="submit">Guardar departamento</button>
+  </form>
+</section>
+
+<section class="table-section">
+  <h2>Departamentos registrados</h2>
+
+  {% if departamentos %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Actualizar nombre</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for departamento in departamentos %}
+          <tr>
+            <td>{{ departamento.id_departamento }}</td>
+            <td>{{ departamento.nombre }}</td>
+            <td>{{ departamento.estado }}</td>
+
+            <td>
+              <form
+                method="post"
+                action="{{ url_for('update_department', id_departamento=departamento.id_departamento) }}"
+                class="form-stack"
+              >
+                <input
+                  type="text"
+                  name="nombre"
+                  value="{{ departamento.nombre }}"
+                  maxlength="100"
+                  required
+                >
+                <button type="submit">Actualizar</button>
+              </form>
+            </td>
+
+            <td>
+  {% if departamento.estado|upper == "INACTIVO" %}
+
+    <form
+      method="post"
+      action="{{ url_for('reactivate_department', id_departamento=departamento.id_departamento) }}"
+      onsubmit="return confirm('¿Deseas reactivar este departamento?');"
+    >
+      <button type="submit">Reactivar</button>
+    </form>
+
+  {% else %}
+
+    <form
+      method="post"
+      action="{{ url_for('deactivate_department', id_departamento=departamento.id_departamento) }}"
+      onsubmit="return confirm('¿Deseas desactivar este departamento?');"
+    >
+      <button type="submit">Desactivar</button>
+    </form>
+
+  {% endif %}
+
+  <form
+    method="post"
+    action="{{ url_for('delete_department', id_departamento=departamento.id_departamento) }}"
+    onsubmit="return confirm('Esta acción eliminará definitivamente el departamento. ¿Deseas continuar?');"
+  >
+    <button type="submit">Eliminar definitivamente</button>
+  </form>
+</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No hay departamentos registrados.</p>
+  {% endif %}
+</section>
+{% endblock %}

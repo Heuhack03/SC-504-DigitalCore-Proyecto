@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DigitalCore{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  {% if session.usuario %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">DigitalCore <span>Casos TI</span></a>
+    <nav>
+  <a href="{{ url_for('dashboard') }}">Panel</a>
+  <a href="{{ url_for('new_case') }}">Registrar caso</a>
+
+{% if session.usuario.rol|upper == "GESTOR" %}
+  <a href="{{ url_for('work_queue') }}">Cola de trabajo</a>
+{% endif %}
+
+{% if session.usuario.rol|upper == "ADMINISTRADOR" %}
+    <a href="{{ url_for('departments') }}">Departamentos</a>
+    <a href="{{ url_for('help_desks') }}">Mesas de ayuda</a>
+    <a href="{{ url_for('categories') }}">Categorías</a>
+    <a href="{{ url_for('users') }}">Usuarios</a>
+{% endif %}
+
+  <form action="{{ url_for('logout') }}" method="post">
+    <button class="link-button">Salir</button>
+  </form>
+</nav>
+  </header>
+  {% endif %}
+  <main class="container {% block page_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
